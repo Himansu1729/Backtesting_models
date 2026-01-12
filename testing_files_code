@@ -1,0 +1,620 @@
+import yfinance as yf 
+df = yf.download('RELIANCE.NS', start='2020-01-01', end='2022-12-31')
+df.to_csv('reliance_data.csv')
+
+import yfinance as yf
+data = yf.download('AAPL', start = '2022-01-01', end = '2024-12-30')
+print(data.info())
+print(data.head())
+
+import backtrader as bt                  # Backtesting engine
+from datetime import datetime            # For specifying date ranges
+import yfinance as yf                    # To fetch Yahoo Finance data (optional)
+import matplotlib.pyplot as plt          # For plotting (optional but useful)
+
+# Step 1: Define the Strategy
+class MovingAverageCrossover(bt.Strategy):
+    def __init__(self):
+        self.sma1 = bt.ind.SMA(period=20)   # Short-term SMA
+        self.sma2 = bt.ind.SMA(period=50)   # Long-term SMA
+
+    def next(self):
+        if self.sma1[0] > self.sma2[0] and self.sma1[-1] <= self.sma2[-1]:
+            self.buy()
+        elif self.sma1[0] < self.sma2[0] and self.sma1[-1] >= self.sma2[-1]:
+            self.sell()
+
+# Step 2: Set up the backtesting engine (Cerebro)
+cerebro = bt.Cerebro()
+cerebro.addstrategy(MovingAverageCrossover)
+
+# Step 3: Load historical stock data
+# Use your own CSV file or download from Yahoo/Quandl
+
+
+df = yf.download('RELIANCE.NS', start='2020-01-01', end='2022-12-31')
+df.to_csv('reliance_data.csv')
+
+
+cerebro.adddata(data)
+
+# Step 4: Set initial capital
+cerebro.broker.set_cash(100000)
+
+# Step 5: Run backtest
+cerebro.run()
+
+# Step 6: Plot the results
+cerebro.plot()
+
+import backtrader as bt
+from datetime import datetime
+import yfinance as yf                    # To fetch Yahoo Finance data (optional)
+import matplotlib.pyplot as plt          # For plotting (optional but useful)
+
+# Simple buy and hold strategy
+class BuyAndHoldStrategy(bt.Strategy):
+    def start(self):
+        self.order = None
+    
+    def next(self):
+        if not self.position:
+            self.buy(size=100)  # Buy 100 shares once
+
+if __name__ == '__main__':
+    cerebro = bt.Cerebro()
+    cerebro.broker.setcash(100000.0)  # Start with 100k cash
+
+    # Load CSV data with corrected parameters
+    data = bt.feeds.GenericCSVData(
+        dataname='reliance_data.csv',
+        dtformat='%Y-%m-%d',
+        datetime=0,      # Date in column 0
+        open=4,          # Open price in column 4
+        high=2,          # High price in column 2
+        low=3,           # Low price in column 3
+        close=1,         # Close price in column 1
+        volume=5,        # Volume in column 5
+        openinterest=-1, # No openinterest column
+        skiprows=3,      # Skip first 3 header rows
+        fromdate=datetime(2020, 1, 1),
+        todate=datetime(2022, 12, 31),  # Corrected end date
+        nullvalue=0.0,
+    )
+    cerebro = bt.Cerebro()
+    cerebro.adddata(data)
+    cerebro.addstrategy(MovingAverageCrossover)
+
+    print(f"Starting Portfolio Value: {cerebro.broker.getvalue():.2f}")
+    cerebro.run()
+    print(f"Final Portfolio Value: {cerebro.broker.getvalue():.2f}")
+
+    cerebro.plot()
+
+    # import backtrader as bt
+# from datetime import datetime
+# import yfinance as yf                    # To fetch Yahoo Finance data (optional)
+# import matplotlib.pyplot as plt          # For plotting (optional but useful)
+
+# # Simple buy and hold strategy
+# class BuyAndHoldStrategy(bt.Strategy):
+#     def start(self):
+#         self.order = None
+    
+#     def next(self):
+#         if not self.position:
+#             self.buy(size=100)  # Buy 100 shares once
+
+# if __name__ == '__main__':
+#     cerebro = bt.Cerebro()
+#     cerebro.broker.setcash(100000.0)  # Start with 100k cash
+
+#     # Corrected CSV data loading parameters
+#     data = bt.feeds.GenericCSVData(
+#         dataname='reliance_data.csv',
+#         dtformat='%Y-%m-%d',
+#         datetime=0,      # Date in column 0
+#         open=4,          # Open price in column 4
+#         high=2,          # High price in column 2
+#         low=3,           # Low price in column 3
+#         close=1,         # Close price in column 1
+#         volume=5,        # Volume in column 5
+#         openinterest=-1, # No openinterest column
+#         skiprows=4,      # Skip first 3 header rows
+#         header=False,    # No header row after skipping
+#         fromdate=datetime(2020, 1, 1),
+#         todate=datetime(2022, 12, 31),
+#     )
+
+#     cerebro.adddata(data)
+#     cerebro.addstrategy(BuyAndHoldStrategy)
+
+#     print(f"Starting Portfolio Value: {cerebro.broker.getvalue():.2f}")
+#     cerebro.run()
+#     print(f"Final Portfolio Value: {cerebro.broker.getvalue():.2f}")
+
+#     cerebro.plot()
+
+from IPython.display import Javascript, display
+
+display(Javascript('IPython.notebook.kernel.execute("print(\'Hello from JS\')")'))
+
+import pandas as pd
+import backtrader as bt
+from datetime import datetime
+import backtrader.analyzers as btanalyzers
+import matplotlib
+matplotlib.use('Agg')  # or 'TkAgg' if using locally, or 'Qt5Agg'
+
+# Step 1: Read the raw CSV and skip the first 3 rows
+df = pd.read_csv('reliance_data.csv', skiprows=3)
+
+# Step 2: Rename columns to match expected names
+df.columns = ['Date', 'Close', 'High', 'Low', 'Open', 'Volume']
+
+# Step 3: Save the cleaned CSV
+cleaned_csv = 'reliance_cleaned.csv'
+df.to_csv(cleaned_csv, index=False)
+
+# Step 4: Define a simple strategy
+class BuyAndHoldStrategy(bt.Strategy):
+    def next(self):
+        if not self.position:
+            self.buy(size=100)
+
+# Step 5: Set up Cerebro
+cerebro = bt.Cerebro()
+cerebro.broker.setcash(100000.0)
+
+# Step 6: Load cleaned data
+data = bt.feeds.GenericCSVData(
+    dataname=cleaned_csv,
+    dtformat='%Y-%m-%d',
+    datetime=0,      # 'Date'
+    open=4,          # 'Open'
+    high=2,          # 'High'
+    low=3,           # 'Low'
+    close=1,         # 'Close'
+    volume=5,        # 'Volume'
+    openinterest=-1, # No open interest
+    header=True,     # Header exists now
+    fromdate=datetime(2020, 1, 1),
+    todate=datetime(2022, 12, 31),
+)
+
+# Step 7: Run the backtest
+cerebro.adddata(data)
+cerebro.addstrategy(BuyAndHoldStrategy)
+
+print(f"Starting Portfolio Value: {cerebro.broker.getvalue():.2f}")
+cerebro.run()
+print(f"Final Portfolio Value: {cerebro.broker.getvalue():.2f}")
+
+# cerebro.plot()
+# fig = cerebro.plot()[0][0]  # Access the first figure
+# # plt.show()
+# cerebro.plot(style='candlestick') 
+figs = cerebro.plot(style='candlestick')
+figs[0][0].savefig('backtest_plot.png')
+
+
+from IPython.display import Image
+
+Image(filename='backtest_plot.png')
+
+
+import pandas as pd
+import backtrader as bt
+from datetime import datetime
+import backtrader.analyzers as btanalyzers
+
+%matplotlib inline
+import matplotlib
+matplotlib.use('Agg')  # For non-interactive backend
+
+
+
+# Step 1: Read the raw CSV and skip the first 3 rows
+df = pd.read_csv('reliance_data.csv', skiprows=3)
+
+# Step 2: Rename columns to match expected names
+df.columns = ['Date', 'Close', 'High', 'Low', 'Open', 'Volume']
+
+# Step 3: Save the cleaned CSV
+cleaned_csv = 'reliance_cleaned.csv'
+df.to_csv(cleaned_csv, index=False)
+
+# Step 4: Define a simple strategy
+class BuyAndHoldStrategy(bt.Strategy):
+    def next(self):
+        if not self.position:
+            self.buy(size=100)
+
+# Step 5: Set up Cerebro
+cerebro = bt.Cerebro()
+cerebro.broker.setcash(100000.0)
+
+# Step 6: Load cleaned data
+data = bt.feeds.GenericCSVData(
+    dataname=cleaned_csv,
+    dtformat='%Y-%m-%d',
+    datetime=0,      # 'Date'
+    open=4,          # 'Open'
+    high=2,          # 'High'
+    low=3,           # 'Low'
+    close=1,         # 'Close'
+    volume=5,        # 'Volume'
+    openinterest=-1, # No open interest
+    header=True,     # Header exists now
+    fromdate=datetime(2020, 1, 1),
+    todate=datetime(2022, 12, 31),
+)
+
+# Step 7: Run the backtest
+cerebro.adddata(data)
+cerebro.addstrategy(BuyAndHoldStrategy)
+
+print(f"Starting Portfolio Value: {cerebro.broker.getvalue():.2f}")
+cerebro.run()
+print(f"Final Portfolio Value: {cerebro.broker.getvalue():.2f}")
+
+back = cerebro.run()
+# cerebro.broker.getvalue()    #get an interval of your basic capital 
+# back[0].analyzers.sharpe.get_analysis()  #get the first element of your #backtesting and call SharpeRatio analyzer
+# back[0].analyzers.trans.get_analysis()   #get the first element of your #backtesting and call Transactions analyzer
+# back[0].analyzers.trades.get_analysis()  #get the first element of your #backtesting and call TradeAnalyzer
+# cerebro.plot()
+cerebro.plot(style='candlestick', volume=False)
+
+
+import backtrader as bt
+import backtrader.analyzers as btanalyzers
+import matplotlib
+from datetime import datetime
+  
+class MaCrossStrategy(bt.Strategy):
+  
+    def __init__(self):
+        ma_fast = bt.ind.SMA(period = 10)
+        ma_slow = bt.ind.SMA(period = 50)
+          
+        self.crossover = bt.ind.CrossOver(ma_fast, ma_slow)
+  
+    def next(self):
+        if not self.position:
+            if self.crossover > 0: 
+                self.buy()
+        elif self.crossover < 0: 
+            self.close()
+  
+cerebro = bt.Cerebro()
+  
+data = bt.feeds.YahooFinanceData(dataname = 'AAPL', fromdate = datetime(2010, 1, 1), todate = datetime(2020, 1, 1))
+cerebro.adddata(data)
+  
+cerebro.addstrategy(MaCrossStrategy)
+  
+cerebro.broker.setcash(1000000.0)
+  
+cerebro.addsizer(bt.sizers.PercentSizer, percents = 10)
+  
+cerebro.addanalyzer(btanalyzers.SharpeRatio, _name = "sharpe")
+cerebro.addanalyzer(btanalyzers.Transactions, _name = "trans")
+cerebro.addanalyzer(btanalyzers.TradeAnalyzer, _name = "trades")
+  
+back = cerebro.run()
+  
+cerebro.broker.getvalue()
+  
+back[0].analyzers.sharpe.get_analysis()
+  
+back[0].analyzers.trans.get_analysis()
+  
+back[0].analyzers.trades.get_analysis()
+  
+cerebro.plot()
+
+data1 = yf.download('MSFT', start = '2000-01-01', end = '2001-12-31')
+print(data1.info())
+
+
+print(data1.head())
+
+import backtrader as bt
+from datetime import datetime
+import yfinance as yf                    # To fetch Yahoo Finance data (optional)
+import matplotlib.pyplot as plt          # For plotting (optional but useful)
+
+class MyStrategy(bt.Strategy):
+
+    def __init__(self):
+        self.sma = btind.SimpleMovingAverage(period=15)
+
+    def next(self):
+        if self.sma > self.data.close:
+            self.buy(100) # Do something
+            pass
+
+        elif self.sma < self.data.close:
+            self.sell(100) # Do something else
+            pass
+
+import pandas as pd
+import backtrader as bt
+from datetime import datetime
+import backtrader.analyzers as btanalyzers
+import matplotlib
+matplotlib.use('Agg')  # or 'TkAgg' if using locally, or 'Qt5Agg'
+
+# Step 1: Read the raw CSV and skip the first 3 rows
+df = pd.read_csv('reliance_data.csv', skiprows=3)
+
+# Step 2: Rename columns to match expected names
+df.columns = ['Date', 'Close', 'High', 'Low', 'Open', 'Volume']
+
+# Step 3: Save the cleaned CSV
+cleaned_csv = 'reliance_cleaned.csv'
+df.to_csv(cleaned_csv, index=False)
+
+# Step 4: Define a simple strategy
+class myStrategy(bt.Strategy):
+    def __init__(self):
+        # Initialize instance variables
+        self.buy_point = None
+        self.sell_point = None
+    
+    def next(self):
+        if not self.position:
+            # Initial buy
+            self.buy_point = self.data.close[0]
+            self.buy(size=50)
+            print(f"Initial Buy at {self.buy_point}")
+        
+        elif self.position and self.buy_point is not None:
+            # Check for partial sell condition
+            if self.data.close[0] > self.buy_point * 1.1:
+                self.sell_point = self.data.close[0]
+                self.sell(size=25)
+                print(f"Partial Sell at {self.sell_point}")
+            
+            # Check for buy-more condition (only if we've sold before)
+            elif self.sell_point is not None and self.data.close[0] < self.sell_point * 0.9:
+                self.buy_point = self.data.close[0]
+                self.buy(size=50)
+                print(f"Additional Buy at {self.buy_point}")
+
+# Step 5: Set up Cerebro
+cerebro = bt.Cerebro()
+cerebro.broker.setcash(100000.0)
+
+# Step 6: Load cleaned data
+data = bt.feeds.GenericCSVData(
+    dataname=cleaned_csv,
+    dtformat='%Y-%m-%d',
+    datetime=0,      # 'Date'
+    open=4,          # 'Open'
+    high=2,          # 'High'
+    low=3,           # 'Low'
+    close=1,         # 'Close'
+    volume=5,        # 'Volume'
+    openinterest=-1, # No open interest
+    header=True,     # Header exists now
+    fromdate=datetime(2020, 1, 1),
+    todate=datetime(2022, 12, 31),
+)
+
+# Step 7: Run the backtest
+cerebro.adddata(data)
+cerebro.addstrategy(myStrategy)
+
+print(f"Starting Portfolio Value: {cerebro.broker.getvalue():.2f}")
+cerebro.run()
+print(f"Final Portfolio Value: {cerebro.broker.getvalue():.2f}")
+
+# cerebro.plot()
+# fig = cerebro.plot()[0][0]  # Access the first figure
+# # plt.show()
+# cerebro.plot(style='candlestick') 
+figs = cerebro.plot(style='candlestick')
+figs[0][0].savefig('backtest_plot2.png')
+
+
+from IPython.display import Image
+
+Image(filename='backtest_plot2.png')
+
+import pandas as pd
+import backtrader as bt
+from datetime import datetime
+import backtrader.analyzers as btanalyzers
+import matplotlib
+matplotlib.use('Agg')  # or 'TkAgg' if using locally, or 'Qt5Agg'
+
+# Step 1: Read the raw CSV and skip the first 3 rows
+df = pd.read_csv('reliance_data.csv', skiprows=3)
+
+# Step 2: Rename columns to match expected names
+df.columns = ['Date', 'Close', 'High', 'Low', 'Open', 'Volume']
+
+# Step 3: Save the cleaned CSV
+cleaned_csv = 'reliance_cleaned.csv'
+df.to_csv(cleaned_csv, index=False)
+
+# Step 4: Define a simple strategy
+class myStrategy(bt.Strategy):
+    def __init__(self):
+        # Initialize instance variables
+        self.buy_point = None
+        self.sell_point = None
+    
+    def next(self):
+        if not self.position:
+            # Initial buy
+            self.buy_point = self.data.close[0]
+            self.buy(size=10)
+            print(f"Initial Buy at {self.buy_point}")
+        
+        elif self.position and self.buy_point is not None:
+            # Check for partial sell condition
+            if self.data.close[0] > self.buy_point * 1.1:
+                self.sell_point = self.data.close[0]
+                self.sell(size=5)
+                print(f"Partial Sell at {self.sell_point}")
+            
+            # Check for buy-more condition (only if we've sold before)
+            elif self.sell_point is not None and self.data.close[0] < self.sell_point * 0.9:
+                self.buy_point = self.data.close[0]
+                self.buy(size=10)
+                print(f"Additional Buy at {self.buy_point}")
+
+# Step 5: Set up Cerebro
+cerebro = bt.Cerebro()
+cerebro.broker.setcash(10000.0)
+
+# Step 6: Load cleaned data
+data = bt.feeds.GenericCSVData(
+    dataname=cleaned_csv,
+    dtformat='%Y-%m-%d',
+    datetime=0,      # 'Date'
+    open=4,          # 'Open'
+    high=2,          # 'High'
+    low=3,           # 'Low'
+    close=1,         # 'Close'
+    volume=5,        # 'Volume'
+    openinterest=-1, # No open interest
+    header=True,     # Header exists now
+    fromdate=datetime(2020, 1, 1),
+    todate=datetime(2022, 12, 31),
+)
+
+# Step 7: Run the backtest
+cerebro.adddata(data)
+cerebro.addstrategy(myStrategy)
+
+print(f"Starting Portfolio Value: {cerebro.broker.getvalue():.2f}")
+cerebro.run()
+print(f"Final Portfolio Value: {cerebro.broker.getvalue():.2f}")
+
+# cerebro.plot()
+# fig = cerebro.plot()[0][0]  # Access the first figure
+# # plt.show()
+# cerebro.plot(style='candlestick') 
+figs = cerebro.plot(style='candlestick')
+figs[0][0].savefig('backtest_plot3.png')
+
+from IPython.display import Image
+
+Image(filename='backtest_plot3.png')
+
+import yfinance as yf
+
+# Step 1: Create a Ticker object
+moderna = yf.Ticker("MRNA")
+
+# Step 2: Fetch 2 years of daily historical data
+data = moderna.history(period="2y", interval="1d")
+
+# Step 3: Display the first few rows
+print(data.head())
+
+
+data.to_csv("moderna_2yr_data.csv")
+
+import pandas as pd
+import backtrader as bt
+from datetime import datetime
+import backtrader.analyzers as btanalyzers
+import matplotlib
+matplotlib.use('Agg')  # or 'TkAgg' if using locally, or 'Qt5Agg'
+
+# Step 1: Read the raw CSV and skip the first 3 rows
+df = pd.read_csv('moderna_2yr_data.csv')
+
+print(df.columns)
+# Drop the unnecessary columns
+df = df.drop(columns=['Dividends', 'Stock Splits'])
+
+print(df.columns)
+# Step 2: Rename columns to match expected names
+df.columns = ['Date', 'Open', 'High', 'Low', 'Close', 'Volume']
+
+df['Date'] = pd.to_datetime(df['Date'], utc=True)
+
+# Step 1: Convert to datetime (includes timezone initially)
+df['Date'] = pd.to_datetime(df['Date'])
+
+print(df['Date'].dtype)  # Should show dtype('O') after dt.date (object with date)
+
+# Step 2: Extract only the date (in YYYY-MM-DD format)
+df['Date'] = df['Date'].dt.date
+
+# # Step 3: Save the cleaned CSV
+cleaned_csv = 'moderna_2yr_data_cleaned.csv'
+df.to_csv(cleaned_csv, index=False)
+
+# Step 4: Define a simple strategy
+class myStrategy(bt.Strategy):
+    def __init__(self):
+        # Initialize instance variables
+        self.buy_point = None
+        self.sell_point = None
+    
+    def next(self):
+        if not self.position:
+            # Initial buy
+            self.buy_point = self.data.close[0]
+            self.buy(size=50)
+            print(f"Initial Buy at {self.buy_point}")
+        
+        elif self.position and self.buy_point is not None:
+            # Check for partial sell condition
+            if self.data.close[0] > self.buy_point * 1.1:
+                self.sell_point = self.data.close[0]
+                self.sell(size=25)
+                print(f"Partial Sell at {self.sell_point}")
+            
+            # Check for buy-more condition (only if we've sold before)
+            elif self.sell_point is not None and self.data.close[0] < self.sell_point * 0.9:
+                self.buy_point = self.data.close[0]
+                self.buy(size=50)
+                print(f"Additional Buy at {self.buy_point}")
+
+# Step 5: Set up Cerebro
+cerebro = bt.Cerebro()
+cerebro.broker.setcash(100000.0)
+
+# Step 6: Load cleaned data
+data = bt.feeds.GenericCSVData(
+    dataname=cleaned_csv,
+    dtformat='%Y-%m-%d',
+    datetime=0,      # 'Date'
+    open=4,          # 'Open'
+    high=2,          # 'High'
+    low=3,           # 'Low'
+    close=1,         # 'Close'
+    volume=5,        # 'Volume'
+    openinterest=-1, # No open interest
+    header=True,     # Header exists now
+    fromdate=datetime(2023, 6, 12),
+    todate=datetime(2025, 6, 11),
+)
+
+# Step 7: Run the backtest
+cerebro.adddata(data)
+cerebro.addstrategy(myStrategy)
+
+print(f"Starting Portfolio Value: {cerebro.broker.getvalue():.2f}")
+cerebro.run()
+print(f"Final Portfolio Value: {cerebro.broker.getvalue():.2f}")
+
+# cerebro.plot()
+# fig = cerebro.plot()[0][0]  # Access the first figure
+# # plt.show()
+# cerebro.plot(style='candlestick') 
+figs = cerebro.plot(style='candlestick')
+figs[0][0].savefig('backtest_plot4.png')
+
+
+from IPython.display import Image
+
+Image(filename='backtest_plot4.png')
